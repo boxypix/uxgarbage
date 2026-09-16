@@ -14,10 +14,10 @@
     --safe-t: env(safe-area-inset-top, 0px);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;background:#c7c9cc;}
+  html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;background:#fff;}
   #app{
     position:relative;
-    width:100%; max-width:440px; height:100%;
+    width:100%; max-width:800px; height:100%;
     margin:0 auto;
     overflow:hidden;
     background:#e7e7e7;
@@ -4896,14 +4896,35 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
 
     var CHASE_ZOOM = 18.0;
     var camBearing = null;
-    var BEARING_TAU = 0.45; // seconds, higher = more inertia
+    var BEARING_TAU = 0.85; // seconds, higher = more inertia
+    var BEARING_DELAY = 0.18; // seconds, camera bearing lags this far behind the route before it starts easing — softens sharp corners further
+    var bearingHistory = []; // {t, bearing} samples used to look up the delayed target
+    var bearingClock = 0;
+
+    function resetBearingChase(startBearing){
+      camBearing = startBearing;
+      bearingClock = 0;
+      bearingHistory = [{ t: 0, bearing: startBearing }];
+    }
 
     function chaseCamera(p, dt){
       if (dt && camBearing != null){
+        bearingClock += dt;
+        bearingHistory.push({ t: bearingClock, bearing: p.bearing });
+        var cutoff = bearingClock - BEARING_DELAY - 1;
+        while (bearingHistory.length > 1 && bearingHistory[1].t < cutoff){ bearingHistory.shift(); }
+
+        var targetT = bearingClock - BEARING_DELAY;
+        var target = bearingHistory[0].bearing;
+        for (var i = 0; i < bearingHistory.length; i++){
+          if (bearingHistory[i].t > targetT) break;
+          target = bearingHistory[i].bearing;
+        }
+
         var alpha = 1 - Math.exp(-dt / BEARING_TAU);
-        camBearing = lerpAngle(camBearing, p.bearing, alpha);
+        camBearing = lerpAngle(camBearing, target, alpha);
       } else {
-        camBearing = p.bearing;
+        resetBearingChase(p.bearing);
       }
       map.jumpTo({
         center: p.lngLat,
@@ -4916,7 +4937,7 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
     function startIntroFlight(t){
       flightActive = true;
       var p = pointAtDistance(t*totalDist);
-      camBearing = p.bearing;
+      resetBearingChase(p.bearing);
       map.easeTo({
         center: p.lngLat,
         bearing: p.bearing,
