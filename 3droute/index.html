@@ -162,6 +162,15 @@
     background-size:contain; background-repeat:no-repeat; background-position:center;
     opacity:0; z-index:-1; pointer-events:none;
   }
+  .pin-view{
+    position:absolute; left:50%; bottom:-25px;
+    width:72px; height:72px;
+    transform-origin:50% 50%;
+    transform:translateX(-50%) rotate(0deg);
+    background-image:url('data:image/png;base64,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');
+    background-size:contain; background-repeat:no-repeat; background-position:center;
+    opacity:0; z-index:-2; pointer-events:none;
+  }
 
   /* Start / finish markers */
   .place-wrap{ display:flex; flex-direction:column; align-items:center; pointer-events:none; }
@@ -177,15 +186,35 @@
     position:absolute; left:16px;
     bottom:calc(var(--safe-b) + var(--sheet-h) + 12px + var(--player-h) + 10px);
     z-index:20;
-    display:flex; align-items:center; gap:6px;
-    height:34px; padding:0 12px; border-radius:17px;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    width:52px; height:34px; border-radius:17px;
     background:rgba(28,28,30,0.55);
     backdrop-filter:blur(8px);
     border:none; color:#fff;
     font-size:13px; font-weight:600;
+    opacity:0; pointer-events:none;
   }
   .speed-btn svg{ width:15px;height:11px;flex:none; }
   .speed-btn:active{ background:rgba(28,28,30,0.75); }
+
+  /* Camera auto-rotate toggle */
+  .cam-btn{
+    position:absolute; right:16px;
+    bottom:calc(var(--safe-b) + var(--sheet-h) + 12px + var(--player-h) + 10px);
+    z-index:20;
+    width:52px; height:34px; border-radius:17px;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(28,28,30,0.55);
+    backdrop-filter:blur(8px);
+    border:none;
+    opacity:0; pointer-events:none;
+    transition:background .2s ease;
+  }
+  .cam-btn svg{ width:15px;height:12px;flex:none; }
+  .cam-btn:active{ background:rgba(28,28,30,0.75); }
+  .cam-btn.locked{ background:#fff; }
+  .cam-btn.locked svg path{ fill:#1c1c1e; }
+  .cam-btn.locked:active{ background:#ececec; }
 
   /* Player */
   .player{
@@ -294,6 +323,10 @@
   <span id="speedLabel">&times;1</span>
 </button>
 
+<button class="cam-btn" id="camBtn" aria-label="Автоповорот камеры">
+  <svg viewBox="0 0 14 11" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.76953 10.6113C0.597656 10.6113 0 10.0254 0 8.86523V3.05859C0 1.9043 0.597656 1.31836 1.76953 1.31836H3.28711C3.71484 1.31836 3.85547 1.23047 4.10742 0.955078L4.55273 0.46875C4.83398 0.164062 5.12109 0 5.68945 0H7.92188C8.49023 0 8.77734 0.164062 9.05273 0.46875L9.49805 0.955078C9.75586 1.23633 9.89062 1.31836 10.3242 1.31836H11.877C13.043 1.31836 13.6406 1.9043 13.6406 3.05859V8.86523C13.6406 10.0254 13.043 10.6113 11.877 10.6113H1.76953ZM10.4766 5.12695H9.87305C9.62695 3.65625 8.36133 2.54297 6.82031 2.54297C6.11719 2.54297 5.47266 2.77734 4.95703 3.18164C4.45312 3.55078 4.98047 4.25391 5.49023 3.89062C5.85352 3.60352 6.32227 3.43359 6.82031 3.43359C7.86328 3.43359 8.73633 4.16016 8.96484 5.12695H8.4668C8.20312 5.12695 8.13867 5.37891 8.29102 5.58398L9.19336 6.83203C9.33984 7.03711 9.60352 7.05469 9.76172 6.83203L10.6523 5.58398C10.7988 5.37891 10.7402 5.12695 10.4766 5.12695ZM3.16992 6.1582H3.76758C4.01367 7.62891 5.28516 8.73633 6.82031 8.73633C7.52344 8.73633 8.17383 8.50195 8.68359 8.10352C9.19336 7.72852 8.66016 7.02539 8.15625 7.39453C7.79297 7.68164 7.32422 7.85156 6.82031 7.85156C5.77734 7.85156 4.9043 7.11914 4.67578 6.1582H5.17383C5.4375 6.1582 5.50781 5.90039 5.35547 5.70117L4.45312 4.45312C4.30078 4.24219 4.04297 4.23047 3.87891 4.45312L2.99414 5.70117C2.84766 5.90625 2.90625 6.1582 3.16992 6.1582Z" fill="white"/></svg>
+</button>
+
 <div class="player">
   <button class="play-btn" id="playBtn"></button>
   <div class="scrub">
@@ -306,7 +339,7 @@
 <div class="sheet">
   <div class="sheet-grabber"></div>
   <div class="sheet-row">
-    <div class="sheet-title">Поездка &nbsp;&middot;&nbsp; 2 ч 30 мин</div>
+    <div class="sheet-title">Прогулка &nbsp;&middot;&nbsp; 2 ч 30 мин</div>
     <div class="share-btn">
       <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3V15" stroke="#1c1c1e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 8L12 3L17 8" stroke="#1c1c1e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 13V18C5 19.1046 5.89543 20 7 20H17C18.1046 20 19 19.1046 19 18V13" stroke="#1c1c1e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
@@ -4835,13 +4868,24 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
     var pinEl = document.createElement('div');
     pinEl.className = 'pin-wrap';
     pinEl.innerHTML =
-      '<div class="pin-label"><span>Поездка</span><span class="dot"></span><span id="pinTime">13:00</span></div>' +
+      '<div class="pin-label"><span>Прогулка</span><span class="dot"></span><span id="pinTime">13:00</span></div>' +
       '<div class="pin-bubble"><img src="'+window.AVATAR_SRC+'" alt=""></div>' +
       '<div class="pin-dot"><span></span></div>' +
+      '<div class="pin-view"></div>' +
       '<div class="pin-shadow"></div>';
     var pinMarker = new maplibregl.Marker({ element: pinEl, anchor:'bottom' }).setLngLat(coords[0]).addTo(map);
     var pinShadowEl = pinEl.querySelector('.pin-shadow');
+    var pinViewEl = pinEl.querySelector('.pin-view');
     var pinTimeEl = pinEl.querySelector('#pinTime');
+
+    // view-direction cone: always faces the route's heading, independent of how the chase camera itself is currently rotated
+    var lastRouteBearing = null;
+    function updatePinHeading(){
+      if (lastRouteBearing == null) return;
+      var diff = ((lastRouteBearing - map.getBearing() + 540) % 360) - 180;
+      pinViewEl.style.transform = 'translateX(-50%) rotate(' + diff + 'deg)';
+    }
+    map.on('rotate', updatePinHeading);
 
     var TRIP_START_MIN = 13 * 60;
     var TRIP_END_MIN = 18 * 60 + 30;
@@ -4864,6 +4908,8 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
     var playBtn = document.getElementById('playBtn');
     var speedBtn = document.getElementById('speedBtn');
     var speedLabel = document.getElementById('speedLabel');
+    var camBtn = document.getElementById('camBtn');
+    var autoRotate = true; // when false, chase camera bearing is locked to north
     var loopTimer = null;
     var flightActive = false; // true while intro flyTo animation for 3D running
     var userScrubbing = false;
@@ -4882,10 +4928,17 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
       setSpeedLabel();
     });
 
+    camBtn.addEventListener('click', function(){
+      autoRotate = !autoRotate;
+      camBtn.classList.toggle('locked', !autoRotate);
+    });
+
     function updateVisual(t){
       var d = t * totalDist;
       var p = pointAtDistance(d);
       pinMarker.setLngLat(p.lngLat);
+      lastRouteBearing = p.bearing;
+      updatePinHeading();
       pinTimeEl.textContent = formatTripTime(t);
       if (!userScrubbing){
         scrubInput.value = Math.round(t * sliderMax);
@@ -4914,17 +4967,20 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
         var cutoff = bearingClock - BEARING_DELAY - 1;
         while (bearingHistory.length > 1 && bearingHistory[1].t < cutoff){ bearingHistory.shift(); }
 
-        var targetT = bearingClock - BEARING_DELAY;
-        var target = bearingHistory[0].bearing;
-        for (var i = 0; i < bearingHistory.length; i++){
-          if (bearingHistory[i].t > targetT) break;
-          target = bearingHistory[i].bearing;
+        var target = 0; // locked to north when auto-rotate is off
+        if (autoRotate){
+          var targetT = bearingClock - BEARING_DELAY;
+          target = bearingHistory[0].bearing;
+          for (var i = 0; i < bearingHistory.length; i++){
+            if (bearingHistory[i].t > targetT) break;
+            target = bearingHistory[i].bearing;
+          }
         }
 
         var alpha = 1 - Math.exp(-dt / BEARING_TAU);
         camBearing = lerpAngle(camBearing, target, alpha);
       } else {
-        resetBearingChase(p.bearing);
+        resetBearingChase(autoRotate ? p.bearing : 0);
       }
       map.jumpTo({
         center: p.lngLat,
@@ -4937,10 +4993,13 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
     function startIntroFlight(t){
       flightActive = true;
       var p = pointAtDistance(t*totalDist);
-      resetBearingChase(p.bearing);
+      var introBearing = autoRotate ? p.bearing : 0;
+      resetBearingChase(introBearing);
+      lastRouteBearing = p.bearing;
+      updatePinHeading();
       map.easeTo({
         center: p.lngLat,
-        bearing: p.bearing,
+        bearing: introBearing,
         pitch: 60,
         zoom: CHASE_ZOOM,
         duration: 1600,
@@ -4955,6 +5014,14 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
       fitSchema(true);
       pinShadowEl.style.transition = 'none';
       pinShadowEl.style.opacity = '0';
+      pinViewEl.style.transition = 'none';
+      pinViewEl.style.opacity = '0';
+      speedBtn.style.transition = 'none';
+      speedBtn.style.opacity = '0';
+      speedBtn.style.pointerEvents = 'none';
+      camBtn.style.transition = 'background .2s ease';
+      camBtn.style.opacity = '0';
+      camBtn.style.pointerEvents = 'none';
     }
 
     function enterMode3D(){
@@ -4962,6 +5029,14 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
       startIntroFlight(traveledDist / totalDist);
       pinShadowEl.style.transition = 'opacity 2s ease';
       pinShadowEl.style.opacity = '1';
+      pinViewEl.style.transition = 'opacity 2s ease';
+      pinViewEl.style.opacity = '1';
+      speedBtn.style.transition = 'opacity .3s ease';
+      speedBtn.style.opacity = '1';
+      speedBtn.style.pointerEvents = 'auto';
+      camBtn.style.transition = 'opacity .3s ease, background .2s ease';
+      camBtn.style.opacity = '1';
+      camBtn.style.pointerEvents = 'auto';
     }
 
     function scheduleLoopRestart(){
@@ -4980,12 +5055,18 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
 
     function tick(ts){
       requestAnimationFrame(tick);
-      if (!isPlaying || userScrubbing) { lastTs = ts; return; }
+      if (userScrubbing) { lastTs = ts; return; }
       if (lastTs == null) { lastTs = ts; return; }
       var dt = (ts - lastTs) / 1000;
       lastTs = ts;
 
       if (mode === '3d' && flightActive) { return; }
+
+      if (!isPlaying){
+        // keep the chase camera bearing animating (e.g. the auto-rotate lock/unlock) even while paused
+        if (mode === '3d') chaseCamera(pointAtDistance(traveledDist), dt);
+        return;
+      }
 
       traveledDist += dt * BASE_SPEED_MS * SPEED_STEPS[speedIdx];
       if (traveledDist >= totalDist){
@@ -5027,6 +5108,8 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
       var d = t * totalDist;
       var p = pointAtDistance(d);
       pinMarker.setLngLat(p.lngLat);
+      lastRouteBearing = p.bearing;
+      updatePinHeading();
       if (mode === '3d') chaseCamera(p);
     });
     function endScrub(){
