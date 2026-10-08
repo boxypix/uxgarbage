@@ -8,7 +8,8 @@
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
 <style>
   :root{
-    --sheet-h: 247px;
+    --sheet-h: min(44vh, 400px);
+    --sheet-peek: 40px;
     --player-h: 64px;
     --safe-b: env(safe-area-inset-bottom, 0px);
     --safe-t: env(safe-area-inset-top, 0px);
@@ -31,11 +32,17 @@
     display:flex; align-items:center; justify-content:space-between;
     z-index:20; pointer-events:none;
   }
-  .top-title{
-    font-size:14px; font-weight:700; color:#3c3c43; opacity:0.85;
-    letter-spacing:-0.15px;
-    text-shadow:0 1px 3px rgba(255,255,255,0.4);
+  .back-btn{
+    pointer-events:auto;
+    width:48px;height:48px;border-radius:16px;
+    background:#fff;
+    box-shadow:0 6px 20px -6px rgba(28,34,43,0.25);
+    display:flex;align-items:center;justify-content:center;
+    border:none; cursor:pointer; color:#020618;
+    transition:transform .15s ease;
   }
+  .back-btn svg{width:22px;height:22px;}
+  .back-btn:active{transform:scale(0.94);}
   .layers-btn{
     pointer-events:auto;
     width:44px;height:44px;border-radius:14px;
@@ -62,7 +69,7 @@
     transition:width .42s cubic-bezier(.32,1.15,.4,1), height .42s cubic-bezier(.32,1.15,.4,1), border-radius .38s ease, opacity .15s ease;
   }
   .hint-card.open{
-    width:264px; height:184px; border-radius:22px;
+    width:264px; height:138px; border-radius:22px;
     opacity:1; pointer-events:auto;
   }
   .hint-card-inner{
@@ -82,7 +89,7 @@
   }
   .hint-close svg{width:18px;height:18px;}
   .hint-text{
-    font-size:18px; font-weight:700; color:#1c1c1e;
+    font-size:16px; font-weight:400; color:#1c1c1e;
     line-height:1.28; padding-right:22px; margin-bottom:16px;
   }
   .hint-cta{
@@ -140,20 +147,13 @@
     border-top:10px solid #fff;
   }
   .pin-dot{
-    width:22px;height:22px;border-radius:50%;
-    background:#fff; box-shadow:0 2px 6px rgba(0,0,0,0.28);
-    display:flex; align-items:center; justify-content:center;
+    width:36px;height:28px;
+    background-size:contain; background-repeat:no-repeat; background-position:center;
+    filter:drop-shadow(0 2px 4px rgba(0,0,0,0.3));
     position:relative;
   }
-  .pin-dot span{
-    width:14px;height:14px;border-radius:50%;
-    background:#0A84FF; position:relative;
-  }
-  .pin-dot span::after{
-    content:''; position:absolute; left:50%; top:50%;
-    width:5px;height:5px;border-radius:50%;
-    background:#fff; transform:translate(-50%,-50%);
-  }
+  .pin-dot.walk{ background-image:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAAA4CAYAAABez76GAAAACXBIWXMAABYlAAAWJQFJUiTwAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAOdEVYdFNvZnR3YXJlAEZpZ21hnrGWYwAABRFJREFUeAHVmz9zG0UYxh95MhMq7Aqo4qOBCqwUoWMsz0DHjOUZulAowweI4AtIKqC1/AWwMwwdjFzQhRkpk44wg2Kq0OicCtJErpJUm328e9JKuX92bt+VfzMrne9Otvbx+2f33b0aKkYptaHf6rZt2Xeei1AtsW1T3R7oNq7VaiOsIhRFt6ZuQ92eq3Dwbw90a2EVUEaYjgorShYT3Q51iyCNWm1h0ugoKaGUcaWJunpMlE/XU8Zq9tXVh33YKNvvWpmblDHPAUxG8kas89HBX8DxE5323gGaHwGdz+GDWLcdnfXiohsLBbLiDFF9mn6DO78DRyeL59qfAftfwAcxSoiUK5CkOKT2Y/r5598bi/JAjAKR1rIuSIsTn2Vfu/cPfBHpNlQ5GS5VIBvExMQhG9ezr43/h08i3QZZgTvLgjoQFIfQhaJ1hILJp5N24Q2BlBkrtBGA1qfp57dvQIK27ntz+eRCkJaOO2l8dx/oP5r/fFdnsb6fLJZGrNtNHbSnyYllgWhmXQRk+tI0fjPGJU/ZK4+eFqib/DATyFrPBAEYPdX1ilP9fmqOSf19bfO3jHtFpce9lUDr+TCxIlegQ/3WgiDMTnSpRJQ0GLiHt8VFmlmRKxCtJ4IQB39qC/mj3L0BRJpZ0XkWs5krghC9h+XFIRxEchoiCP8VDR4kaX4XQnBC2n2IC0M3PHgESe7yJRGoASHexhLa900gF6LO0XVNvzRgxj7eGf+nBxk/Od9AZ6r9L4G9X21qLwHjEbPb9JVtL5zf94H+t99Clexcg+cajwtrPS6Dr00Hy4pDGI8y45ee1G6umzpSRdTpYtsQgLHHrfWwEEZrGD/L/xzvKTtH4320ygrZogWJJE83wLIjXVspfPA0/3PNj03BjIH93sm8LMIRdv0941ZbWpTGDS+T3ToFiiDA8b/z4+E382PGpTx2rbtQULZEIKGZ/4aIQOxU0jFOPt3OFbkYrcRFuCQSXYMA7BQDMnED6KjAvRhPAkxWFxARiKRllrOC7BWwgDZjDQHZfDf/emMTwaFAMQLBDJRnJdvhBYop0BQBOfwq+xpn/IE5F+gxAkI3amdMDziwFJx7pXFGgcYITJ6b9S4x86+Q0UoIlLdoyKFAQCsaJwIFjUNFC4OBrGjKLX1rtjgdzIoozvKAcXlwyNH2RWb8FcF9j7Nx0AECwBn+zi+L55L6swvF8bz8nMYxXxKBRhB2s0Qc1zJoOZzIcorRXdoXVDTrr/rrac864sG5QNbNRK1o77fF4Hwuzu15Rltebha2oFFy4E41+hCyIq6FuR2mKH9/u1js4vjIjUXCAvWSg5lAUlbEjOSuvVMUulXaWKjhWBHrz0L03A1Vy5NVr1bEkbG75MPaEC0na6C461QAZmv2fol1O3JPLAhkregOPOEGWtaki3ZtLJdIBKyoV2ZjJ1da+8oDk6lShydKDU/Lf6bxs1L4wbTBE+WTfpoWWfWgLjwMHulKrU8WY0sRbk3o9Ay+iJGx7SdVIOtqewhYK0pw0/36dfgghtnpmhp7MyuK1hd3EFgkWlCypOOhwhijYBvwSm0kFyZGiY3khTXpVbGkimF8LfUoQqmivf1FNxFoUlsx7EMpcS6FdrmWurqPQzUhgf5DkW5ddTXgQ3/8rrK7HB2hjtRqWlQ4YdJQxvUGKvxDvUNlnoqsRJhSD9RdFGV2rXFjFvceJY+ER6iWGGZizYz02L6PswZ8l+U1YD52P9aMEW0AAAAASUVORK5CYII='); }
+  .pin-dot.drive{ background-image:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAAA4CAYAAABez76GAAAACXBIWXMAABYlAAAWJQFJUiTwAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAOdEVYdFNvZnR3YXJlAEZpZ21hnrGWYwAABxpJREFUeAHlm3tsFEUcx7/XAoUe1BZti0LSowRjqYUSCNSY0FZK1EikBqPxEbRBfCQE8BWNRkpjYvxHoYmJsZIUNYioBFASQ1LTYjRUxHhYKNGEdjGgLQVba68PaLvMb3bn2F537/Z5d4VPMne7t7OzN9/5ze83Ozvrg8vIspzJvorVtEj9pt8CcBdJTT0sHWEp6PP5mpCMkCgsVbLUyFK3nDjo2vtZehrJgKwIUy0nVhQj2lmqZymAeCMntzB6VMvxEkpWulK7PPFol73serJiNdvliQ/VIdNsvX1mMsmKee6HEpGuBySWylnUk2JljCmQKk4j3A/TiUaCCZGiCnQdiyOQEEMkQ4FuAHEEEqKIpCuQ6sR+w/UvjiAIRaSeyAMpBidU48YRh6DgU613YJwFycpYoR4xOPtpFzq+60G8yFgwjadbVtyEtOxJ8IiHmBUd0P4wRiArfqe3dQCn3z6HeJOanoI5D8/ErPuz4AESS4u1XS2yiz0Fk11Lac0MxJuR/lFmvRdxft8leECApS3aH8IWpFpPOyww1HUFwU0SEsX8l2/DzKV+uAxZz1xhRdrOXA2LpGVP5lZ08Yfeccdmr70Z2aUZhv5CK256XhoKts7BpPQUw2tRfurW5/f9y7eJv5gf9EAgiuBkRdtoR/uPymAD6mqR5K3L5n4imjMlcQUkTDRxRH4SvOCt2ZjkV/IK0Txgs7hf41dSI1cALpBRMI05UNP3gpYhoXLvu1Z+9/E+eABdoIw2RLOtgU2EuQtm6FiU22QsSA9vdx3phUdspg8hUBlsEimQP5AGr6FuLboZRTWPulkxdbMU9lEGxaRsMXRxeMx+anoq4sGMgmuW+n9rPzyAP3ygZnA0xzPKWlBLehwsiNAGh97TnlgQwQUqhQNC0lB4O9VENHKLGRo/RF1sOKKhXGIR1cZ29xrR+VMe/dGYdP/iSTQrpoFKADYJSYNj9kmwtg87MGftTKT6o/sirXMnP9bPyop1jvZcut3QQoNVGndpI5wLZPpoFhs26T4ewp/v/Y1kgsZJ5J9oJO/GXb8jhzHUdRnJBlkXjY1opqFf4x/t4lCgYSQrJFQrE8npf3QkUOis8xbyEvKJTl0ACSTBJqMJilhW6GeN6OB2RCKBbM+bhqTktiCB3nSMSbhAJ2CDyHuwZMZBQ/5HAgVhg4kk0Ih9V9BEAwWbApmLDtJIG/4YbkWP3M33c1NuRfHkJWwEZm3SfVAeRHD4ODpH/0HPaDcyU7KQl5qPO1ILMdU3FR4R9KkzZzQXbemW49zXl/j0pxEkyN6Bz9Axqh9FSibfjdIpq0xVrvnKjzhyuYGLFAkJVTqlgt0TLIlaxvI982GRHjYvnZWiTk5btqL+KCGexPmov9ZQHKL5yk/4ZKAOsWhiwhweOqQrDr8Ws6aDg1/x8lyG1j2GJ+1rYXHSLNpNKVVcVKikZBmefOxR5OcH+H7D943YvedLdHZe4AKSZZAF6EFC03HC7/ej8sHVqFzzAN/uvHABDQ1NrKy9/PjhoW8RYF1uFuvCLsEfIIqBYhMshvsBAwsKDv/KW5WoWFmOrW++FhZH/PbuOzW8kgS1vJF1kGUInttQhScefyR8Xm5ODt9/9pmqcB4SySUk1rN20QYXSO1mtVZKGA7pWxA5ZAFVQA+qHFkDMSgPMEd+Zlwe5fc2vr2wqJALq0flmtX8ONHBHLhLNIkN7a3GDliwIqPJeWE9+flzuRBGFKmVIvQqNohrVlV0ZyGikZOTrZzDRBXRUkuW9WdnNWIjLJBVK5r3fK7uhQehTH+G+kJIBmjuOm9djpVTarRrhSInTMiK6HFHzJBP8y63s0e/kSzdsYg54ibuRCkZWRE5a8GKV5dgecnYMBwKhbBzvZ9/t5w8hWi0nFS6Nfmne79YBgdILO3S/jDmbl61oio4oGLlPeHt7Ds+0M3DI5AqEAl4V8n4SlFl56nO/feWUzjwzSHdskREJPTKsUhN5EqzcdMd6voYSw5bCzlM4TSpYlXrX2DfJ7klkDAUljdueiWcv2JlmWFZGzQRqu7jerzPBG9ra+dlUZm0v/vzveE8RkHBJLUicmmJtgSPmtjWIyES4vU3qsMtawRFppe2bIya58DBQ6jbGXM9Fy/HKNKZQELEuiCBZ4s4SaS6unoc/fnYuGNi0Ge2xY82H+Mi6QlOXfRFJs7CokLYRILVRZwCN1a6nmFdoplVkASb7p/OQ/KqivLwgM8KJFQL67Z9oT5eFo3SHQhDSLC7DFhwoy8kjzknrRZQDgdTs0mIWPYrxcpoatJeLWgxHES3JILqYEocW9BiK3nivg5ViXjALhRgaZs8MaCX/ui/erfsLYZQu+TktKjECaOHrHS9/XLiX+ptlJW3Il0RxtQLdVaRlVVrNAqntUfilfAA3EWCMj1DEemE+h3UGw074Sr3EcJF2CA3DQAAAABJRU5ErkJggg=='); }
   .pin-shadow{
     position:absolute; left:50%; bottom:-10px;
     transform:translateX(-50%);
@@ -180,6 +180,19 @@
     box-shadow:0 2px 8px rgba(0,0,0,0.18); margin-bottom:6px;
   }
   .place-icon{ width:28px;height:28px; filter:drop-shadow(0 2px 5px rgba(0,0,0,0.3)); }
+
+  /* Speed marker — midpoint of the purple "поездка" segment */
+  .speed-marker{ display:flex; flex-direction:column; align-items:center; pointer-events:none; }
+  .speed-bubble{
+    background:#fff; border-radius:14px; padding:5px 10px;
+    font-size:12.5px; font-weight:700; color:#f77200; white-space:nowrap;
+    box-shadow:0 2px 8px rgba(0,0,0,0.18); margin-bottom:6px;
+  }
+  .speed-marker-dot{
+    width:9px; height:9px; border-radius:50%;
+    background:#f77200;
+    box-shadow:0 0 0 2px #fff, 0 1px 3px rgba(0,0,0,0.3);
+  }
 
   /* Speed toggle */
   .speed-btn{
@@ -216,73 +229,115 @@
   .cam-btn.locked svg path{ fill:#1c1c1e; }
   .cam-btn.locked:active{ background:#ececec; }
 
-  /* Player */
+  /* Player — design matched to https://map3dflight.lovable.app/ (.trip-player / .player-btn / .player-track) */
   .player{
     position:absolute; left:16px; right:16px;
     bottom:calc(var(--safe-b) + var(--sheet-h) + 12px);
     height:var(--player-h);
-    background:rgba(255,255,255,0.96);
+    background:#fff;
     border-radius:20px;
-    box-shadow:0 6px 20px rgba(0,0,0,0.16);
-    display:flex; align-items:center; gap:12px;
-    padding:0 14px; z-index:20;
-    backdrop-filter:blur(10px);
+    box-shadow:0 6px 20px -6px rgba(28,34,43,0.25);
+    display:flex; align-items:center; gap:14px;
+    padding:8px 18px 8px 8px; z-index:20;
   }
   .play-btn{
-    width:40px;height:40px;flex:none;border:none;background:#efeff0;border-radius:50%;
-    display:flex;align-items:center;justify-content:center;cursor:pointer;color:#1c1c1e;
+    width:44px;height:44px;flex:none;border:none;background:#f4f5f6;border-radius:14px;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;color:#020618;
   }
-  .play-btn svg{ width:24px;height:24px; }
-  .play-btn:active{ background:#e2e2e4; }
+  .play-btn svg{ width:20px;height:20px; }
+  .play-btn:active{ background:#e8eaeb; }
   .scrub{
-    position:relative; flex:1; height:36px; display:flex; align-items:center;
+    position:relative; flex:1; height:44px; display:flex; align-items:center;
+    --pct:0%;
   }
-  .scrub-track{
-    position:absolute; left:0; right:0; height:4px; border-radius:2px; background:#e2e2e4;
-  }
-  .scrub-fill{
-    position:absolute; left:0; height:4px; border-radius:2px; background:#1c1c1e; width:0%;
+  .scrub:before{
+    content:''; position:absolute; left:0; right:0; height:4px; border-radius:4px;
+    background:linear-gradient(to right, #020618 var(--pct), #e2e8f0 var(--pct));
   }
   .scrub input[type=range]{
-    -webkit-appearance:none; appearance:none; width:100%; height:36px; background:transparent;
+    -webkit-appearance:none; appearance:none; width:100%; height:44px; background:transparent;
     position:relative; z-index:2; margin:0; cursor:pointer;
   }
   .scrub input[type=range]::-webkit-slider-thumb{
-    -webkit-appearance:none; width:34px; height:34px; border-radius:12px;
-    background:#fff; box-shadow:0 2px 6px rgba(0,0,0,0.28);
-    background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M3 2V14" stroke="%23E3E4E5" stroke-width="1.5" stroke-linecap="round"/><path d="M8 2V14" stroke="%23E3E4E5" stroke-width="1.5" stroke-linecap="round"/><path d="M13 2V14" stroke="%23E3E4E5" stroke-width="1.5" stroke-linecap="round"/></svg>');
-    background-repeat:no-repeat; background-position:center;
+    -webkit-appearance:none; width:30px; height:30px; border-radius:10px;
+    background:#fff repeating-linear-gradient(90deg, transparent 0 11px, #e2e8f0 11px 12.5px, transparent 12.5px 14px) center/9px 12px no-repeat;
+    box-shadow:0 2px 8px rgba(28,34,43,0.25);
     cursor:grab;
   }
   .scrub input[type=range]::-moz-range-thumb{
-    width:34px; height:34px; border-radius:12px; border:none;
-    background:#fff; box-shadow:0 2px 6px rgba(0,0,0,0.28);
+    width:30px; height:30px; border-radius:10px; border:none;
+    background:#fff;
+    box-shadow:0 2px 8px rgba(28,34,43,0.25);
   }
   .scrub input[type=range]::-moz-range-track{ background:transparent; }
 
-  /* Bottom fixed sheet */
+  /* Bottom fixed sheet — full content + design matched to https://map3dflight.lovable.app/ (.trip-sheet) */
   .sheet{
     position:absolute; left:0; right:0; bottom:0;
     height:calc(var(--sheet-h) + var(--safe-b));
     padding-bottom:var(--safe-b);
-    background:#fff; border-radius:22px 22px 0 0;
-    box-shadow:0 -6px 24px rgba(0,0,0,0.14);
+    background:#f4f5f6; border-radius:28px 28px 0 0;
+    box-shadow:0 -8px 30px -12px rgba(28,34,43,0.2);
     z-index:20; padding-top:8px;
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+    transition:transform .35s cubic-bezier(.32,.72,0,1);
   }
+  #app.sheet-hidden .sheet{ transform:translateY(calc(100% - var(--sheet-peek))); transition:transform .7s cubic-bezier(.32,.72,0,1); }
   .sheet-grabber{
-    width:36px;height:5px;border-radius:3px;background:#e0e0e2; margin:6px auto 14px;
+    width:40px;height:4px;border-radius:4px;background:#e2e8f0; margin:6px auto 14px;
+    position:sticky; top:0;
+    touch-action:none; cursor:grab;
+  }
+  .sheet-grabber::before{
+    content:''; position:absolute; left:50%; top:50%;
+    transform:translate(-50%,-50%);
+    width:120px; height:40px;
   }
   .sheet-row{
-    display:flex; align-items:flex-start; justify-content:space-between;
-    padding:0 20px;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 16px;
   }
-  .sheet-title{ font-size:20px; font-weight:700; color:#1c1c1e; letter-spacing:-0.2px; }
-  .sheet-time{ font-size:14.5px; color:#8e8e93; margin-top:5px; padding:0 20px; }
+  .sheet-title{ font-size:26px; font-weight:700; color:#020618; letter-spacing:-0.01em; margin-top:14px; padding:0 16px; }
+  .sheet-time{ font-size:16px; color:#62748e; margin-top:2px; padding:0 16px; }
   .share-btn{
-    width:36px;height:36px;border-radius:50%;background:#f2f2f3;
+    width:44px;height:44px;border-radius:14px;background:#fff;
     display:flex;align-items:center;justify-content:center;flex:none;
   }
-  .share-btn svg{ width:16px;height:16px; }
+  .share-btn svg{ width:22px;height:22px; }
+
+  .danger-badge{
+    background:#fff; color:#f77200; border-radius:999px;
+    align-items:center; gap:8px; padding:8px 14px;
+    font-size:15px; font-weight:600; display:inline-flex;
+  }
+  .danger-icon{ color:#f77200; }
+  .danger-icon path:last-child{ stroke:#fff; }
+  .danger-info{ color:#62748e; flex:none; }
+
+  .stat-grid{ margin-top:20px; padding:0 16px; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .stat-card{ border:1px solid; border-radius:16px; align-items:center; gap:10px; padding:12px; display:flex; }
+  .stat-card p{ color:#020618; font-size:14px; line-height:1.25; margin:0; }
+  .stat-num{ flex-direction:column; align-items:center; line-height:1; display:flex; flex:none; }
+  .stat-num b{ font-size:22px; font-weight:600; }
+  .stat-num span{ white-space:nowrap; color:#020618; margin-top:4px; font-size:12px; }
+  .stat-speed{ background:linear-gradient(135deg, #ffdec2, #fff 70%); border-color:#fec7a2; }
+  .stat-speed b{ color:#f77200; }
+  .stat-dist{ background:linear-gradient(135deg, #f5deff, #fff 70%); border-color:#e5c2f6; }
+  .stat-dist b{ color:#c37de2; }
+
+  .leg-list{ margin:20px 16px 4px; padding:0; list-style:none; }
+  .leg-stop{ grid-template-columns:32px 1fr auto; align-items:center; gap:12px; display:grid; }
+  .leg-stop b{ font-size:17px; font-weight:600; }
+  .leg-stop time{ color:#62748e; font-size:14px; }
+  .leg-pin{ background:#7e8083; width:32px; height:32px; color:#fff; border-radius:10px; place-items:center; display:grid; flex:none; }
+  .leg-pin.leg-pin-place{ background:none; }
+  .leg-move{ align-items:center; gap:22px; padding:14px 0 14px 8px; display:flex; position:relative; }
+  .leg-move:before{ content:''; background:#348ff9; width:2px; position:absolute; top:0; bottom:0; left:15px; }
+  .leg-drive:before{ background:#c37de2; }
+  .leg-icon{ background:#348ff9; width:18px; height:18px; color:#fff; box-sizing:content-box; border-radius:999px; place-items:center; margin-left:-2px; padding:2px; display:grid; position:relative; flex:none; }
+  .leg-drive .leg-icon{ background:#c37de2; }
+  .leg-move p{ font-size:16px; margin:0; }
+  .leg-move small{ color:#62748e; font-size:14px; }
 
   .layers-backdrop{
     position:absolute; inset:0; z-index:24; display:none;
@@ -296,7 +351,9 @@
 <div id="map"></div>
 
 <div class="top-bar">
-  <div class="top-title">3d route test</div>
+  <button class="back-btn" id="backBtn" aria-label="Назад">
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
+  </button>
   <button class="layers-btn" id="layersBtn" aria-label="Слои">
     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M19.2263 16.1806C19.6787 15.8641 20.3022 15.9744 20.6188 16.4267C20.9354 16.8791 20.8251 17.5026 20.3727 17.8193C19.5035 18.4277 18.0584 19.3306 16.5134 20.0859C15.0097 20.8209 13.247 21.4999 11.7995 21.4999C10.352 21.4999 8.58928 20.8209 7.08563 20.0859C5.54052 19.3306 4.09548 18.4277 3.22625 17.8193C2.77399 17.5026 2.66372 16.8791 2.98016 16.4267C3.29681 15.9744 3.92031 15.8642 4.37274 16.1806C5.17013 16.7388 6.52558 17.5861 7.96356 18.289C9.44304 19.0122 10.8471 19.4999 11.7995 19.4999C12.7519 19.4999 14.1559 19.0122 15.6354 18.289C17.0734 17.5861 18.4288 16.7388 19.2263 16.1806Z" fill="#1c1c1e"/><path fill-rule="evenodd" clip-rule="evenodd" d="M10.2692 2.33002C11.202 1.91126 12.3695 1.88773 13.3268 2.27827C16.5245 3.58302 19.4008 5.43571 21.735 7.63374C22.3998 8.25975 22.7948 9.05862 22.7995 9.92475C22.8041 10.7884 22.4201 11.5883 21.78 12.2206C19.3722 14.5988 16.3155 16.8185 12.8483 17.8496C12.1738 18.0501 11.4193 18.0501 10.7448 17.8496C7.27793 16.8183 4.2209 14.5995 1.81317 12.2216C1.17376 11.5901 0.786841 10.787 0.796566 9.91987C0.806444 9.04843 1.21528 8.2497 1.90008 7.63178C4.31926 5.44921 7.39576 3.62062 10.2692 2.33002ZM12.571 4.12983C12.1219 3.9468 11.524 3.95974 11.0886 4.15522C8.35028 5.3851 5.46534 7.10935 3.23993 9.11713C2.90051 9.42346 2.79919 9.71601 2.79657 9.94233C2.79398 10.1731 2.89302 10.4762 3.21844 10.7978C5.48948 13.0407 8.27163 15.0272 11.3151 15.9326C11.6175 16.0224 11.9756 16.0224 12.278 15.9326C15.3215 15.0275 18.1036 13.0409 20.3747 10.7978C20.6994 10.477 20.8008 10.1726 20.7995 9.93549C20.7982 9.70086 20.6957 9.40218 20.3639 9.08979C18.2146 7.06586 15.5484 5.34471 12.571 4.12983Z" fill="#1c1c1e"/></svg>
   </button>
@@ -330,8 +387,6 @@
 <div class="player">
   <button class="play-btn" id="playBtn"></button>
   <div class="scrub">
-    <div class="scrub-track"></div>
-    <div class="scrub-fill" id="scrubFill"></div>
     <input type="range" id="scrubInput" min="0" max="1000" value="0" step="1">
   </div>
 </div>
@@ -339,12 +394,71 @@
 <div class="sheet">
   <div class="sheet-grabber"></div>
   <div class="sheet-row">
-    <div class="sheet-title">Прогулка &nbsp;&middot;&nbsp; 2 ч 30 мин</div>
+    <span class="danger-badge">
+      <svg class="danger-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+      Опасное движение
+      <svg class="danger-info" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+    </span>
     <div class="share-btn">
-      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3V15" stroke="#1c1c1e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 8L12 3L17 8" stroke="#1c1c1e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 13V18C5 19.1046 5.89543 20 7 20H17C18.1046 20 19 19.1046 19 18V13" stroke="#1c1c1e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#020618" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v13"></path><path d="m16 6-4-4-4 4"></path><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path></svg>
     </div>
   </div>
-  <div class="sheet-time">13:00 — 18:30</div>
+  <div class="sheet-title">Прогулка &bull; 2 ч 30 мин</div>
+  <div class="sheet-time">Сегодня, 13:00 — 18:30</div>
+
+  <div class="stat-grid">
+    <div class="stat-card stat-speed">
+      <div class="stat-num"><b>89</b><span>км/ч</span></div>
+      <p>Максимальная скорость</p>
+    </div>
+    <div class="stat-card stat-dist">
+      <div class="stat-num"><b id="statDist">0</b><span>км</span></div>
+      <p>Расстояние маршрута</p>
+    </div>
+  </div>
+
+  <ol class="leg-list">
+    <li>
+      <div class="leg-stop">
+        <span class="leg-pin leg-pin-place"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="28" height="28" rx="10" fill="#0085FF"/><path fill-rule="evenodd" clip-rule="evenodd" d="M13.1879 6.59375C13.6765 6.46846 14.1892 6.46904 14.6769 6.59375L14.8944 6.66116C15.3954 6.84313 15.8672 7.19683 16.486 7.64509L20.3817 10.4672C20.8247 10.7882 21.1969 11.0571 21.4606 11.2834C21.8366 11.6062 22.2521 11.9976 22.25 12.5017C22.2465 13.3287 21.4727 13.926 20.75 14.0022V18.5035C20.75 19.2017 20.7506 19.5513 20.6738 19.8377C20.473 20.5865 19.6089 21.5 18.7682 21.5C17.7616 21.5 17.2279 21.5002 17.0842 21.4619C16.6962 21.3578 16.3929 21.0544 16.2888 20.6663C16.2504 20.5231 16.25 20.3485 16.25 19.9996V16.2485C16.25 15.8341 15.9142 15.4982 15.5 15.4982H12.5C12.086 15.4985 11.75 15.8343 11.75 16.2485V19.9996C11.75 20.3484 11.7502 20.5232 11.7119 20.6663C11.6078 21.0544 11.2843 21.3726 10.8962 21.4767C10.625 21.5 10.192 21.5 9.125 21.5C8.27881 21.5 7.52569 20.5783 7.32691 19.8362C7.25027 19.55 7.25001 19.2012 7.25001 18.5035V14.0022C6.45846 13.92 5.75369 13.3559 5.75001 12.5018C5.74784 11.996 6.04284 11.6043 6.41444 11.2848C6.6777 11.0586 7.04942 10.789 7.49183 10.4679L11.3795 7.64655C12.0862 7.13364 12.6013 6.7445 13.1879 6.59375ZM12.5001 12.5017C12.086 12.5018 11.7501 12.8377 11.7501 13.252C11.7501 13.6662 12.086 14.0021 12.5001 14.0022H15.5001C15.9143 14.0022 16.2501 13.6663 16.2501 13.252C16.2501 12.8376 15.9143 12.5017 15.5001 12.5017H12.5001Z" fill="white"/></svg></span>
+        <b>Дом</b>
+        <time>13:00</time>
+      </div>
+      <div class="leg-move leg-walk">
+        <span class="leg-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"></path><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"></path><path d="M16 17h4"></path><path d="M4 13h4"></path></svg></span>
+        <div><p>Прогулка</p><small id="leg1Dist">0 м</small></div>
+      </div>
+    </li>
+    <li>
+      <div class="leg-stop">
+        <span class="leg-pin"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg></span>
+        <b>Посадка</b>
+        <time id="legTime1">14:50</time>
+      </div>
+      <div class="leg-move leg-drive">
+        <span class="leg-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"></path><circle cx="7" cy="17" r="2"></circle><path d="M9 17h6"></path><circle cx="17" cy="17" r="2"></circle></svg></span>
+        <div><p>Поездка</p><small id="leg2Dist">0 м</small></div>
+      </div>
+    </li>
+    <li>
+      <div class="leg-stop">
+        <span class="leg-pin"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg></span>
+        <b>Высадка</b>
+        <time id="legTime2">16:40</time>
+      </div>
+      <div class="leg-move leg-walk">
+        <span class="leg-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"></path><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"></path><path d="M16 17h4"></path><path d="M4 13h4"></path></svg></span>
+        <div><p>Прогулка</p><small id="leg3Dist">0 м</small></div>
+      </div>
+    </li>
+    <li>
+      <div class="leg-stop">
+        <span class="leg-pin leg-pin-place"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="28" height="28" rx="10" fill="#0085FF"/><path fill-rule="evenodd" clip-rule="evenodd" d="M13.3977 6.55794C13.7996 6.48037 14.2111 6.48076 14.6129 6.55867C15.0663 6.64672 15.5023 6.8691 16.3729 7.31422L19.053 8.68489C20.8577 9.60764 21.7607 10.0694 22.0528 10.7175C22.3065 11.2812 22.3159 11.9445 22.078 12.5168C21.8588 13.0438 21.2428 13.4625 20.0936 14.1149V18.5319C20.0936 19.0947 19.8162 19.5666 19.4522 19.9253C19.0911 20.2808 18.6064 20.5666 18.069 20.7905C16.9904 21.2398 15.5526 21.4999 14.0049 21.5C12.4572 21.5 11.0195 21.2398 9.94088 20.7905C9.40322 20.5665 8.91884 20.2809 8.55771 19.9253C8.1935 19.5666 7.9163 19.0949 7.91629 18.5319V14.1208C6.76012 13.4656 6.14213 13.0452 5.92217 12.5168C5.68399 11.9443 5.69342 11.2815 5.94744 10.7175C6.23988 10.069 7.14381 9.60639 8.95162 8.68343L11.637 7.31276C12.5078 6.86815 12.9441 6.6456 13.3977 6.55794ZM14.3453 10.719C13.9695 10.534 13.5122 10.6841 13.3241 11.0539C13.1361 11.4239 13.2886 11.8739 13.6645 12.0589L15.4505 12.9373C16.2328 13.3223 16.4573 13.4442 16.6145 13.6022C16.7722 13.7608 16.8925 13.9519 16.966 14.1617C17.0392 14.3707 17.0493 14.6228 17.0493 15.4834V17.0062C17.0493 17.4198 17.39 17.7552 17.8103 17.7552C18.2306 17.755 18.5714 17.4198 18.5714 17.0062V15.4834C18.5714 14.7312 18.5812 14.1761 18.4049 13.6731C18.2578 13.2534 18.0175 12.8713 17.7018 12.5541C17.3235 12.174 16.8149 11.9344 16.1314 11.5981L14.3453 10.719Z" fill="white"/></svg></span>
+        <b>Школа</b>
+        <time>18:00</time>
+      </div>
+    </li>
+  </ol>
 </div>
 </div>
 
@@ -4824,8 +4938,12 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
     bearing: 0,
     attributionControl: false
   });
-  var sheetH = 247 + 16 + 64 + 12; // sheet + gap + player + gap
+  var sheetHeightPx = Math.min(window.innerHeight * 0.44, 400); // mirrors --sheet-h: min(44vh, 400px)
+  var sheetH = sheetHeightPx + 16 + 64 + 12; // sheet + gap + player + gap
   var mapPadding = { top: 130, bottom: sheetH + 40, left: 70, right: 70 };
+
+  var totalDistKm = Math.round(totalDist / 100) / 10; // 1 decimal
+  document.getElementById('statDist').textContent = totalDistKm.toString().replace('.', ',');
 
   function fitSchema(animate){
     map.fitBounds(bounds, {
@@ -4839,7 +4957,7 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
   map.on('load', function(){
     map.resize();
 
-    map.addSource('route', { type:'geojson', data: window.ROUTE_GEOJSON });
+    map.addSource('route', { type:'geojson', data: window.ROUTE_GEOJSON, lineMetrics: true });
     map.addLayer({
       id: 'route-casing', type:'line', source:'route',
       layout:{ 'line-cap':'round', 'line-join':'round' },
@@ -4848,7 +4966,16 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
     map.addLayer({
       id: 'route-line', type:'line', source:'route',
       layout:{ 'line-cap':'round', 'line-join':'round' },
-      paint:{ 'line-color':'#0A84FF', 'line-width': 5 }
+      paint:{
+        'line-width': 5,
+        // middle third of the route ("поездка") is purple, the walking thirds stay blue
+        'line-gradient': [
+          'step', ['line-progress'],
+          '#0A84FF',
+          1/3, '#c37de2',
+          2/3, '#0A84FF'
+        ]
+      }
     });
 
     requestAnimationFrame(function(){ map.resize(); fitSchema(false); });
@@ -4856,27 +4983,42 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
     // start / finish markers
     var startEl = document.createElement('div');
     startEl.className = 'place-wrap';
-    startEl.innerHTML = '<div class="place-label">Start &middot; 13:00</div><div class="place-icon">'+ICON_PLACE1+'</div>';
+    startEl.innerHTML = '<div class="place-label">Дом &middot; 13:00</div><div class="place-icon">'+ICON_PLACE2+'</div>';
     new maplibregl.Marker({ element: startEl, anchor:'bottom' }).setLngLat(coords[0]).addTo(map);
 
     var endEl = document.createElement('div');
     endEl.className = 'place-wrap';
-    endEl.innerHTML = '<div class="place-label">Finish &middot; 18:00</div><div class="place-icon">'+ICON_PLACE2+'</div>';
+    endEl.innerHTML = '<div class="place-label">Школа &middot; 18:00</div><div class="place-icon">'+ICON_PLACE1+'</div>';
     new maplibregl.Marker({ element: endEl, anchor:'bottom' }).setLngLat(coords[coords.length-1]).addTo(map);
+
+    // speed marker at the midpoint of the purple "поездка" (middle-third) segment
+    var speedMarkerEl = document.createElement('div');
+    speedMarkerEl.className = 'speed-marker';
+    speedMarkerEl.innerHTML = '<div class="speed-bubble">89 км/ч</div><div class="speed-marker-dot"></div>';
+    new maplibregl.Marker({ element: speedMarkerEl, anchor:'bottom' }).setLngLat(pointAtDistance(totalDist * 0.5).lngLat).addTo(map);
 
     // moving avatar pin
     var pinEl = document.createElement('div');
     pinEl.className = 'pin-wrap';
     pinEl.innerHTML =
-      '<div class="pin-label"><span>Прогулка</span><span class="dot"></span><span id="pinTime">13:00</span></div>' +
+      '<div class="pin-label"><span id="pinType">Прогулка</span><span class="dot"></span><span id="pinTime">13:00</span></div>' +
       '<div class="pin-bubble"><img src="'+window.AVATAR_SRC+'" alt=""></div>' +
-      '<div class="pin-dot"><span></span></div>' +
+      '<div class="pin-dot walk"></div>' +
       '<div class="pin-view"></div>' +
       '<div class="pin-shadow"></div>';
-    var pinMarker = new maplibregl.Marker({ element: pinEl, anchor:'bottom' }).setLngLat(coords[0]).addTo(map);
+    var pinMarker = new maplibregl.Marker({ element: pinEl, anchor:'bottom', offset: [0, 14] }).setLngLat(coords[0]).addTo(map);
     var pinShadowEl = pinEl.querySelector('.pin-shadow');
     var pinViewEl = pinEl.querySelector('.pin-view');
     var pinTimeEl = pinEl.querySelector('#pinTime');
+    var pinTypeEl = pinEl.querySelector('#pinType');
+    var pinDotEl = pinEl.querySelector('.pin-dot');
+
+    function setTripType(t){
+      var isDrive = (t >= 1/3 && t < 2/3);
+      pinTypeEl.textContent = isDrive ? 'Поездка' : 'Прогулка';
+      pinDotEl.classList.toggle('drive', isDrive);
+      pinDotEl.classList.toggle('walk', !isDrive);
+    }
 
     // view-direction cone: always faces the route's heading, independent of how the chase camera itself is currently rotated
     var lastRouteBearing = null;
@@ -4896,6 +5038,14 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
       return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
     }
 
+    // ---- trip summary: Start -> [Прогулка] -> Посадка -> [Поездка, middle third] -> Высадка -> [Прогулка] -> Finish
+    var legDistM = Math.round(totalDist / 3);
+    document.getElementById('leg1Dist').textContent = legDistM + ' м';
+    document.getElementById('leg2Dist').textContent = legDistM + ' м';
+    document.getElementById('leg3Dist').textContent = legDistM + ' м';
+    document.getElementById('legTime1').textContent = formatTripTime(1/3);
+    document.getElementById('legTime2').textContent = formatTripTime(2/3);
+
     // ---- playback state ----
     var mode = 'schema'; // 'schema' | '3d'
     var isPlaying = true;
@@ -4904,8 +5054,9 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
     var lastTs = null;
     var sliderMax = 1000;
     var scrubInput = document.getElementById('scrubInput');
-    var scrubFill = document.getElementById('scrubFill');
+    var scrubEl = scrubInput.closest('.scrub');
     var playBtn = document.getElementById('playBtn');
+    var playerEl = document.querySelector('.player');
     var speedBtn = document.getElementById('speedBtn');
     var speedLabel = document.getElementById('speedLabel');
     var camBtn = document.getElementById('camBtn');
@@ -4940,14 +5091,18 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
       lastRouteBearing = p.bearing;
       updatePinHeading();
       pinTimeEl.textContent = formatTripTime(t);
+      setTripType(t);
       if (!userScrubbing){
         scrubInput.value = Math.round(t * sliderMax);
       }
-      scrubFill.style.width = (t*100) + '%';
+      scrubEl.style.setProperty('--pct', (t*100) + '%');
       return p;
     }
 
     var CHASE_ZOOM = 18.0;
+    var camPadding = 0; // smoothed bottom padding (px) — pushes the chase camera's focal point up while the sheet is open
+    var camPaddingTarget = 0;
+    var PADDING_TAU = 0.117; // seconds (3x faster than the sheet's own .35s open/close)
     var camBearing = null;
     var BEARING_TAU = 0.85; // seconds, higher = more inertia
     var BEARING_DELAY = 0.18; // seconds, camera bearing lags this far behind the route before it starts easing — softens sharp corners further
@@ -4979,14 +5134,17 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
 
         var alpha = 1 - Math.exp(-dt / BEARING_TAU);
         camBearing = lerpAngle(camBearing, target, alpha);
+        camPadding = lerp(camPadding, camPaddingTarget, 1 - Math.exp(-dt / PADDING_TAU));
       } else {
         resetBearingChase(autoRotate ? p.bearing : 0);
+        camPadding = camPaddingTarget;
       }
       map.jumpTo({
         center: p.lngLat,
         bearing: camBearing,
         pitch: 60,
-        zoom: CHASE_ZOOM
+        zoom: CHASE_ZOOM,
+        padding: { top: 0, bottom: camPadding, left: 0, right: 0 }
       });
     }
 
@@ -4995,6 +5153,7 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
       var p = pointAtDistance(t*totalDist);
       var introBearing = autoRotate ? p.bearing : 0;
       resetBearingChase(introBearing);
+      camPadding = camPaddingTarget;
       lastRouteBearing = p.bearing;
       updatePinHeading();
       map.easeTo({
@@ -5002,41 +5161,107 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
         bearing: introBearing,
         pitch: 60,
         zoom: CHASE_ZOOM,
+        padding: { top: 0, bottom: camPadding, left: 0, right: 0 },
         duration: 1600,
         easing: function(x){ return x*(2-x); }
       });
       window.setTimeout(function(){ flightActive = false; }, 1650);
     }
 
+    var appEl = document.getElementById('app');
+
+    // ---- draggable bottom sheet (collapses to a 40px peek in 3D, can be dragged back open) ----
+    var sheetEl = document.querySelector('.sheet');
+    var grabberEl = document.querySelector('.sheet-grabber');
+    var SHEET_PEEK = 40; // px, mirrors --sheet-peek
+    var sheetCollapsed = false;
+    var sheetPx = 0; // current translateY in px (0 = fully open)
+
+    function sheetCollapsedPx(){
+      return sheetEl.getBoundingClientRect().height - SHEET_PEEK;
+    }
+    function setSheetPx(px){
+      sheetPx = px;
+      sheetEl.style.transform = 'translateY(' + px + 'px)';
+    }
+    // speed/cam buttons only make sense in 3D, and only while the sheet is tucked away as a peek —
+    // if the sheet is pulled open (pause, or dragged up) they'd just clutter the same screen area
+    function updateAuxVisibility(){
+      var show = (mode === '3d' && sheetCollapsed);
+      speedBtn.style.transition = 'opacity .3s ease';
+      speedBtn.style.opacity = show ? '1' : '0';
+      speedBtn.style.pointerEvents = show ? 'auto' : 'none';
+      camBtn.style.transition = 'opacity .3s ease, background .2s ease';
+      camBtn.style.opacity = show ? '1' : '0';
+      camBtn.style.pointerEvents = show ? 'auto' : 'none';
+    }
+
+    function settleSheet(collapsed, durationMs){
+      sheetCollapsed = collapsed;
+      sheetEl.style.transition = 'transform ' + durationMs + 'ms cubic-bezier(.32,.72,0,1)';
+      setSheetPx(collapsed ? sheetCollapsedPx() : 0);
+      updateAuxVisibility();
+      // sheet open in 3D -> smoothly raise the chase camera's focal point so the pin stays clear of it
+      camPaddingTarget = (mode === '3d' && !collapsed) ? map.getContainer().clientHeight * 0.25 : 0;
+    }
+
+    var dragStartY = null;
+    var dragStartPx = null;
+    grabberEl.addEventListener('pointerdown', function(e){
+      dragStartY = e.clientY;
+      dragStartPx = sheetPx;
+      sheetEl.style.transition = 'none';
+      grabberEl.setPointerCapture(e.pointerId);
+    });
+    grabberEl.addEventListener('pointermove', function(e){
+      if (dragStartY == null) return;
+      var dy = e.clientY - dragStartY;
+      var next = Math.max(0, Math.min(sheetCollapsedPx(), dragStartPx + dy));
+      setSheetPx(next);
+    });
+    function endSheetDrag(){
+      if (dragStartY == null) return;
+      dragStartY = null;
+      var collapsedPx = sheetCollapsedPx();
+      settleSheet(sheetPx > collapsedPx / 2, 300);
+    }
+    grabberEl.addEventListener('pointerup', endSheetDrag);
+    grabberEl.addEventListener('pointercancel', endSheetDrag);
+
+    // keep the player + speed/cam buttons stacked directly on top of the sheet, following its
+    // live position every frame — whether it's animating (open/collapse) or being dragged by hand
+    function syncStackToSheet(){
+      var topGap = window.innerHeight - sheetEl.getBoundingClientRect().top;
+      var playerBottom = topGap + 12;
+      playerEl.style.bottom = playerBottom + 'px';
+      var btnBottom = playerBottom + playerEl.getBoundingClientRect().height + 10;
+      speedBtn.style.bottom = btnBottom + 'px';
+      camBtn.style.bottom = btnBottom + 'px';
+      requestAnimationFrame(syncStackToSheet);
+    }
+    requestAnimationFrame(syncStackToSheet);
+
     function enterSchema(){
       mode = 'schema';
       flightActive = false;
       fitSchema(true);
+      appEl.classList.remove('sheet-hidden');
+      settleSheet(false, 350);
       pinShadowEl.style.transition = 'none';
       pinShadowEl.style.opacity = '0';
       pinViewEl.style.transition = 'none';
       pinViewEl.style.opacity = '0';
-      speedBtn.style.transition = 'none';
-      speedBtn.style.opacity = '0';
-      speedBtn.style.pointerEvents = 'none';
-      camBtn.style.transition = 'background .2s ease';
-      camBtn.style.opacity = '0';
-      camBtn.style.pointerEvents = 'none';
     }
 
     function enterMode3D(){
       mode = '3d';
+      appEl.classList.add('sheet-hidden');
+      settleSheet(true, 700);
       startIntroFlight(traveledDist / totalDist);
       pinShadowEl.style.transition = 'opacity 2s ease';
       pinShadowEl.style.opacity = '1';
       pinViewEl.style.transition = 'opacity 2s ease';
       pinViewEl.style.opacity = '1';
-      speedBtn.style.transition = 'opacity .3s ease';
-      speedBtn.style.opacity = '1';
-      speedBtn.style.pointerEvents = 'auto';
-      camBtn.style.transition = 'opacity .3s ease, background .2s ease';
-      camBtn.style.opacity = '1';
-      camBtn.style.pointerEvents = 'auto';
     }
 
     function scheduleLoopRestart(){
@@ -5093,6 +5318,8 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
         updateVisual(0);
         if (mode === '3d') startIntroFlight(0);
       }
+      // in 3D: pausing reveals the bottom sheet, resuming play collapses it back to a peek
+      if (mode === '3d') settleSheet(isPlaying, isPlaying ? 700 : 350);
     });
 
     // ---- scrubbing ----
@@ -5104,10 +5331,11 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
     scrubInput.addEventListener('input', function(){
       var t = Number(scrubInput.value) / sliderMax;
       traveledDist = t * totalDist;
-      scrubFill.style.width = (t*100) + '%';
+      scrubEl.style.setProperty('--pct', (t*100) + '%');
       var d = t * totalDist;
       var p = pointAtDistance(d);
       pinMarker.setLngLat(p.lngLat);
+      setTripType(t);
       lastRouteBearing = p.bearing;
       updatePinHeading();
       if (mode === '3d') chaseCamera(p);
@@ -5120,6 +5348,12 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
     scrubInput.addEventListener('pointercancel', endScrub);
 
     // ---- layers menu ----
+    // ---- back button ----
+    var backBtn = document.getElementById('backBtn');
+    backBtn.addEventListener('click', function(){
+      if (window.history.length > 1) window.history.back();
+    });
+
     var layersBtn = document.getElementById('layersBtn');
     var layersMenu = document.getElementById('layersMenu');
     var layersBackdrop = document.getElementById('layersBackdrop');
