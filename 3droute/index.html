@@ -279,7 +279,7 @@
     background:#f4f5f6; border-radius:28px 28px 0 0;
     box-shadow:0 -8px 30px -12px rgba(28,34,43,0.2);
     z-index:20; padding-top:8px;
-    overflow-y:auto; -webkit-overflow-scrolling:touch;
+    overflow:hidden; touch-action:none;
     transition:transform .35s cubic-bezier(.32,.72,0,1);
   }
   #app.sheet-hidden .sheet{ transform:translateY(calc(100% - var(--sheet-peek))); transition:transform .7s cubic-bezier(.32,.72,0,1); }
@@ -5205,28 +5205,39 @@ window.AVATAR_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAA2CAYAA
       camPaddingTarget = (mode === '3d' && !collapsed) ? map.getContainer().clientHeight * 0.25 : 0;
     }
 
+    // the whole sheet is the drag surface; a small movement threshold keeps taps (e.g. share button) working
     var dragStartY = null;
     var dragStartPx = null;
-    grabberEl.addEventListener('pointerdown', function(e){
+    var dragActive = false;
+    var DRAG_THRESHOLD = 4; // px
+    sheetEl.addEventListener('pointerdown', function(e){
       dragStartY = e.clientY;
       dragStartPx = sheetPx;
-      sheetEl.style.transition = 'none';
-      grabberEl.setPointerCapture(e.pointerId);
+      dragActive = false;
     });
-    grabberEl.addEventListener('pointermove', function(e){
+    sheetEl.addEventListener('pointermove', function(e){
       if (dragStartY == null) return;
       var dy = e.clientY - dragStartY;
+      if (!dragActive){
+        if (Math.abs(dy) < DRAG_THRESHOLD) return;
+        dragActive = true;
+        sheetEl.style.transition = 'none';
+        try { sheetEl.setPointerCapture(e.pointerId); } catch (err) {}
+      }
       var next = Math.max(0, Math.min(sheetCollapsedPx(), dragStartPx + dy));
       setSheetPx(next);
     });
     function endSheetDrag(){
       if (dragStartY == null) return;
+      var wasDragging = dragActive;
       dragStartY = null;
+      dragActive = false;
+      if (!wasDragging) return;
       var collapsedPx = sheetCollapsedPx();
       settleSheet(sheetPx > collapsedPx / 2, 300);
     }
-    grabberEl.addEventListener('pointerup', endSheetDrag);
-    grabberEl.addEventListener('pointercancel', endSheetDrag);
+    sheetEl.addEventListener('pointerup', endSheetDrag);
+    sheetEl.addEventListener('pointercancel', endSheetDrag);
 
     // keep the player + speed/cam buttons stacked directly on top of the sheet, following its
     // live position every frame — whether it's animating (open/collapse) or being dragged by hand
