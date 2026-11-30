@@ -94,13 +94,13 @@
   <div class="phone" id="phone">
     <div id="map"></div>
     <picture>
-      <source id="top-src" media="(min-width: 400px)" srcset="images/top_2.png">
-      <img id="top" class="ui top" src="images/top_1.png" alt="">
+      <source id="top-src" media="(min-width: 400px)">
+      <img id="top" class="ui top" alt="">
     </picture>
     <button id="bottom-btn" class="bottom-btn" type="button">
       <picture>
-        <source id="bottom-src" media="(min-width: 400px)" srcset="images/bottom_2.png">
-        <img id="bottom" class="ui bottom" src="images/bottom_1.png" alt="">
+        <source id="bottom-src" media="(min-width: 400px)">
+        <img id="bottom" class="ui bottom" alt="">
       </picture>
     </button>
 
@@ -128,30 +128,22 @@
     { id: '3', title: 'Стиль 3' }
   ];
 
+  // уникальная метка запуска: сбрасывает кеш картинок и файлов стилей
+  const V = Date.now();
+  const asset = p => p + '?v=' + V;
+
   const phone = document.getElementById('phone');
   const mapEl = document.getElementById('map');
   let dark = false;
   let styleId = STYLES[0].id;
 
-  // --- загрузка json-стиля: сначала .json, при file:// запасной вариант .js ---
+  // --- загрузка json-стиля (файлы лежат рядом с index.html) ---
   const cache = {};
-  function loadScript(src) {
-    return new Promise((res, rej) => {
-      const s = document.createElement('script');
-      s.src = src; s.onload = res; s.onerror = () => rej(new Error('no ' + src));
-      document.head.appendChild(s);
-    });
-  }
   async function loadStyle(name) {
     if (cache[name]) return cache[name];
-    try {
-      const r = await fetch(name + '.json');
-      if (!r.ok) throw new Error(r.status);
-      return (cache[name] = await r.json());
-    } catch (e) {
-      await loadScript(name + '.js');
-      return (cache[name] = window.MAP_STYLES[name]);
-    }
+    const r = await fetch(name + '.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error(name + '.json: ' + r.status);
+    return (cache[name] = await r.json());
   }
   const styleName = () => `${styleId}_${dark ? 'dark' : 'light'}`;
 
@@ -176,28 +168,33 @@
       container: 'map',
       style,
       center: COORD,
-      zoom: 16,
+      zoom: 16.5,
       padding: padding(),
-      attributionControl: false
+      attributionControl: false,
+      transformRequest: (url) => ({ url, cache: 'reload' }) // тайлы, спрайты, шрифты — без кеша
     });
     map.on('load', () => map.setPadding(padding()));
     map.on('resize', () => map.setPadding(padding()));
-    pin.src = 'images/center.png';
+    updateAssets();
     new maplibregl.Marker({ element: pin, anchor: 'top' }).setLngLat(COORD).addTo(map);
   }
 
   // --- тема: ассеты, пин, карта ---
+  function updateAssets() {
+    const d = dark ? '_d' : '';
+    document.getElementById('top-src').srcset = asset(`images/top_2${d}.png`);
+    document.getElementById('top').src = asset(`images/top_1${d}.png`);
+    document.getElementById('bottom-src').srcset = asset(`images/bottom_2${d}.png`);
+    document.getElementById('bottom').src = asset(`images/bottom_1${d}.png`);
+    pin.src = asset(`images/center${d}.png`);
+  }
+
   function setDark(v) {
     dark = v;
-    const d = dark ? '_d' : '';
     phone.classList.toggle('dark', dark);
     document.documentElement.classList.toggle('dark', dark);
     document.getElementById('theme-color').content = dark ? '#000000' : '#ffffff';
-    document.getElementById('top').src = `images/top_1${d}.png`;
-    document.getElementById('top-src').srcset = `images/top_2${d}.png`;
-    document.getElementById('bottom').src = `images/bottom_1${d}.png`;
-    document.getElementById('bottom-src').srcset = `images/bottom_2${d}.png`;
-    pin.src = `images/center${d}.png`;
+    updateAssets();
     applyStyle();
   }
 
@@ -238,6 +235,7 @@
     document.addEventListener('webkitfullscreenchange', upd);
   }
 
+  updateAssets();
   init();
 </script>
 </body>
