@@ -3149,7 +3149,7 @@
       },
       "paint": {
         "line-color": ["coalesce", ["get", "colour"], "#8a8a8a"],
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 8, 0, 9, 0.8],
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 8, 0, 9, 0.7],
         "line-width": [
           "interpolate",
           ["linear"],
@@ -3159,9 +3159,9 @@
           11,
           ["match", ["get", "type"], "subway", 1.5, 1],
           14,
-          ["match", ["get", "type"], "subway", 2.2, 2.2],
+          ["match", ["get", "type"], "subway", 2, 2.2],
           18,
-          ["match", ["get", "type"], "subway", 2.2, 4.5]
+          ["match", ["get", "type"], "subway", 2, 4.5]
         ]
       }
     },
