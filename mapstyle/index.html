@@ -176,7 +176,7 @@
     map.on('load', () => map.setPadding(padding()));
     map.on('resize', () => map.setPadding(padding()));
     updateAssets();
-    new maplibregl.Marker({ element: pin, anchor: 'top' }).setLngLat(COORD).addTo(map);
+    new maplibregl.Marker({ element: pin, anchor: 'bottom' }).setLngLat(COORD).addTo(map);
   }
 
   // --- тема: ассеты, пин, карта ---
