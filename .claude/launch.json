@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "mapstyle", "runtimeExecutable": "python3", "runtimeArgs": ["-I", "-c", "import http.server as h, functools; h.ThreadingHTTPServer(('127.0.0.1',8765), functools.partial(h.SimpleHTTPRequestHandler, directory='/private/tmp/claude-501/-Users-base--claude-spares-spare-hnDgdD/d7955452-5c9d-4718-a6f2-299e97cf57ce/scratchpad/site')).serve_forever()"], "port": 8765 }
+  ]
+}

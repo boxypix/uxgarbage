@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+  html.dark, html.dark body { background: #1a1a1a; }
   #map { position: absolute; inset: 0; }
 
   .stage {
@@ -32,7 +33,6 @@
   /* на телефоне: область занимает весь экран и уходит под интерфейс Safari */
   @media (hover: none) and (pointer: coarse) {
     html { background: #fff; }
-    html.dark { background: #000; }
     body { background: transparent; }
     .stage { height: 100vh; height: 100lvh; }
     .phone { width: 100vw; height: 100vh; height: 100lvh; max-width: none; max-height: none; border-radius: 0; }
@@ -119,7 +119,7 @@
 
 <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
 <script>
-  const COORD = [56.2341165, 58.0150486]; // Комсомольский проспект, 3, Пермь
+  const COORD = [37.631547, 55.766615]; // lat 55.766615, lon 37.631547
 
   // Стили лежат рядом с index.html: 1_light.json, 1_dark.json, 2_light.json, ...
   const STYLES = [
@@ -193,7 +193,7 @@
     dark = v;
     phone.classList.toggle('dark', dark);
     document.documentElement.classList.toggle('dark', dark);
-    document.getElementById('theme-color').content = dark ? '#000000' : '#ffffff';
+    document.getElementById('theme-color').content = dark ? '#1a1a1a' : '#ffffff';
     updateAssets();
     applyStyle();
   }
