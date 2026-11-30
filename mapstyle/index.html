@@ -68,6 +68,15 @@
   .sheet h2 { margin: 0 0 16px; font-size: 20px; font-weight: 700; }
   .sheet h3 { margin: 24px 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
   .hint { margin: 0 0 4px; font-size: 13px; color: var(--muted); }
+  .dl-title { display: flex; justify-content: space-between; align-items: baseline; }
+  .dl-style { font-weight: 400; text-transform: none; letter-spacing: 0; opacity: .6; }
+  .dl-row { display: flex; gap: 10px; margin-top: 8px; }
+  .dl-btn {
+    flex: 1; padding: 12px 8px; border: 0; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: #0a84ff; color: #fff; font: inherit; font-size: 15px; cursor: pointer;
+  }
+  .dl-btn img { width: 12px; height: 14px; display: block; }
   .fs-btn {
     display: block; margin: 20px auto 0; padding: 8px 16px; border: 0; border-radius: 14px;
     background: var(--line); color: var(--fg); font: inherit; font-size: 14px; cursor: pointer;
@@ -112,6 +121,11 @@
       <h3>Выбрать стили</h3>
       <p class="hint">Если сейчас файлы стилей загружены, ты увидишь это при смене стилей</p>
       <div id="styles"></div>
+      <h3 class="dl-title"><span>Скачать json</span><span class="dl-style" id="dl-style"></span></h3>
+      <div class="dl-row">
+        <button class="dl-btn" id="dl-light" type="button"><img src="images/ico_download.svg" alt="">Светлая тема</button>
+        <button class="dl-btn" id="dl-dark" type="button"><img src="images/ico_download.svg" alt="">Тёмная тема</button>
+      </div>
       <button class="fs-btn" id="fs-btn" type="button">Во весь экран</button>
     </div>
   </div>
@@ -202,6 +216,7 @@
   const list = document.getElementById('styles');
   function renderStyles() {
     list.innerHTML = '';
+    document.getElementById('dl-style').textContent = 'Стиль ' + styleId;
     STYLES.forEach(s => {
       const row = document.createElement('div');
       row.className = 'row' + (s.id === styleId ? ' active' : '');
@@ -217,6 +232,24 @@
   document.getElementById('scrim').addEventListener('click', () => toggleMenu(false));
   document.getElementById('dark-row').addEventListener('click', () => setDark(!dark));
   document.getElementById('top').addEventListener('click', () => setDark(!dark));
+
+  // --- скачать json выбранного стиля ---
+  async function downloadStyle(theme) {
+    const name = `${styleId}_${theme}`;
+    try {
+      const r = await fetch(name + '.json', { cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(await r.blob());
+      a.download = name + '.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    } catch (e) {
+      console.error('Не удалось скачать ' + name + '.json', e);
+    }
+  }
+  document.getElementById('dl-light').addEventListener('click', () => downloadStyle('light'));
+  document.getElementById('dl-dark').addEventListener('click', () => downloadStyle('dark'));
 
   // --- полноэкранный режим (десктопный Safari/Chrome; на iPhone Safari API нет) ---
   const root = document.documentElement;
