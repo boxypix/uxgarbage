@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Phone</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+  #map { position: absolute; inset: 0; }
+
+  .stage {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .phone {
+    position: relative;
+    width: clamp(390px, 100vw, 430px);
+    height: clamp(844px, 100vh, 932px);
+    max-width: 100vw;
+    max-height: 100vh;
+    overflow: hidden;
+    --bg: #fff; --fg: #111; --muted: #8a8a8e; --line: rgba(0,0,0,.1); --accent: #34c759;
+  }
+  .phone.dark { --bg: #1c1c1e; --fg: #fff; --muted: #98989f; --line: rgba(255,255,255,.14); }
+  @media (min-width: 801px) { .phone { border-radius: 44px; } }
+
+  .phone .ui { position: absolute; display: block; pointer-events: none; }
+  .phone .top, .phone .bottom { left: 0; width: 100%; height: auto; }
+  .phone .top { top: 0; pointer-events: auto; cursor: pointer; }
+  .bottom-btn {
+    position: absolute; left: 0; bottom: 0; width: 100%; z-index: 5;
+    margin: 0; padding: 0; border: 0; background: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .phone .bottom { position: static; pointer-events: none; }
+  .pin { width: 160px; height: auto; display: block; pointer-events: none; }
+
+  /* нижнее меню */
+  .scrim {
+    position: absolute; inset: 0; z-index: 10;
+    pointer-events: none;
+  }
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 11;
+    box-sizing: border-box; padding: 12px 20px 40px;
+    background: var(--bg); color: var(--fg);
+    border-radius: 24px 24px 0 0;
+    font: 16px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    transform: translateY(100%); transition: transform .3s ease;
+  }
+  .phone.menu-open .scrim { pointer-events: auto; }
+  .phone.menu-open .sheet { transform: none; }
+  .grab { width: 36px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 16px; }
+  .sheet h2 { margin: 0 0 16px; font-size: 20px; font-weight: 700; }
+  .sheet h3 { margin: 24px 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .hint { margin: 0 0 4px; font-size: 13px; color: var(--muted); }
+  .fs-btn {
+    display: block; margin: 20px auto 0; padding: 8px 16px; border: 0; border-radius: 14px;
+    background: var(--line); color: var(--fg); font: inherit; font-size: 14px; cursor: pointer;
+  }
+  .row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0; border-bottom: 1px solid var(--line); cursor: pointer;
+  }
+  .row:last-child { border-bottom: 0; }
+  .check { visibility: hidden; color: var(--accent); font-weight: 700; }
+  .row.active .check { visibility: visible; }
+
+  .switch { position: relative; width: 51px; height: 31px; border-radius: 16px; background: var(--line); transition: background .2s; flex: none; }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s;
+  }
+  .phone.dark .switch { background: var(--accent); }
+  .phone.dark .switch::after { transform: translateX(20px); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone" id="phone">
+    <div id="map"></div>
+    <picture>
+      <source id="top-src" media="(min-width: 400px)" srcset="images/top_2.png">
+      <img id="top" class="ui top" src="images/top_1.png" alt="">
+    </picture>
+    <button id="bottom-btn" class="bottom-btn" type="button">
+      <picture>
+        <source id="bottom-src" media="(min-width: 400px)" srcset="images/bottom_2.png">
+        <img id="bottom" class="ui bottom" src="images/bottom_1.png" alt="">
+      </picture>
+    </button>
+
+    <div class="scrim" id="scrim"></div>
+    <div class="sheet" id="sheet">
+      <div class="grab"></div>
+      <h2>Стиль карты</h2>
+      <div class="row" id="dark-row"><span>Тёмная</span><span class="switch"></span></div>
+      <h3>Выбрать стили</h3>
+      <p class="hint">Если сейчас файлы стилей загружены, ты увидишь это при смене стилей</p>
+      <div id="styles"></div>
+      <button class="fs-btn" id="fs-btn" type="button">Во весь экран</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script>
+  const COORD = [56.2341165, 58.0150486]; // Комсомольский проспект, 3, Пермь
+
+  // Стили лежат рядом с index.html: 1_light.json, 1_dark.json, 2_light.json, ...
+  const STYLES = [
+    { id: '1', title: 'Стиль 1' },
+    { id: '2', title: 'Стиль 2' },
+    { id: '3', title: 'Стиль 3' }
+  ];
+
+  const phone = document.getElementById('phone');
+  const mapEl = document.getElementById('map');
+  let dark = false;
+  let styleId = STYLES[0].id;
+
+  // --- загрузка json-стиля: сначала .json, при file:// запасной вариант .js ---
+  const cache = {};
+  function loadScript(src) {
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src; s.onload = res; s.onerror = () => rej(new Error('no ' + src));
+      document.head.appendChild(s);
+    });
+  }
+  async function loadStyle(name) {
+    if (cache[name]) return cache[name];
+    try {
+      const r = await fetch(name + '.json');
+      if (!r.ok) throw new Error(r.status);
+      return (cache[name] = await r.json());
+    } catch (e) {
+      await loadScript(name + '.js');
+      return (cache[name] = window.MAP_STYLES[name]);
+    }
+  }
+  const styleName = () => `${styleId}_${dark ? 'dark' : 'light'}`;
+
+  // --- карта: координата на 30% высоты области "телефон" ---
+  const padding = () => ({ top: 0, left: 0, right: 0, bottom: mapEl.clientHeight * 0.4 });
+  let map;
+  const pin = document.createElement('img');
+  pin.className = 'pin';
+
+  async function applyStyle() {
+    try {
+      const style = await loadStyle(styleName());
+      map.setStyle(style);
+    } catch (e) {
+      console.error('Не удалось загрузить стиль ' + styleName(), e);
+    }
+  }
+
+  async function init() {
+    const style = await loadStyle(styleName());
+    map = new maplibregl.Map({
+      container: 'map',
+      style,
+      center: COORD,
+      zoom: 16,
+      padding: padding(),
+      attributionControl: false
+    });
+    map.on('load', () => map.setPadding(padding()));
+    map.on('resize', () => map.setPadding(padding()));
+    pin.src = 'images/center.png';
+    new maplibregl.Marker({ element: pin, anchor: 'top' }).setLngLat(COORD).addTo(map);
+  }
+
+  // --- тема: ассеты, пин, карта ---
+  function setDark(v) {
+    dark = v;
+    const d = dark ? '_d' : '';
+    phone.classList.toggle('dark', dark);
+    document.getElementById('top').src = `images/top_1${d}.png`;
+    document.getElementById('top-src').srcset = `images/top_2${d}.png`;
+    document.getElementById('bottom').src = `images/bottom_1${d}.png`;
+    document.getElementById('bottom-src').srcset = `images/bottom_2${d}.png`;
+    pin.src = `images/center${d}.png`;
+    applyStyle();
+  }
+
+  // --- меню ---
+  const list = document.getElementById('styles');
+  function renderStyles() {
+    list.innerHTML = '';
+    STYLES.forEach(s => {
+      const row = document.createElement('div');
+      row.className = 'row' + (s.id === styleId ? ' active' : '');
+      row.innerHTML = `<span>${s.title}</span><span class="check">✓</span>`;
+      row.onclick = () => { styleId = s.id; renderStyles(); applyStyle(); };
+      list.appendChild(row);
+    });
+  }
+  renderStyles();
+
+  const toggleMenu = open => phone.classList.toggle('menu-open', open);
+  document.getElementById('bottom-btn').addEventListener('click', () => toggleMenu(true));
+  document.getElementById('scrim').addEventListener('click', () => toggleMenu(false));
+  document.getElementById('dark-row').addEventListener('click', () => setDark(!dark));
+  document.getElementById('top').addEventListener('click', () => setDark(!dark));
+
+  // --- полноэкранный режим (десктопный Safari/Chrome; на iPhone Safari API нет) ---
+  const root = document.documentElement;
+  const reqFs = root.requestFullscreen || root.webkitRequestFullscreen;
+  const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+  const fsBtn = document.getElementById('fs-btn');
+  const isFs = () => document.fullscreenElement || document.webkitFullscreenElement;
+  if (!reqFs) {
+    fsBtn.style.display = 'none';
+  } else {
+    fsBtn.addEventListener('click', () => {
+      if (isFs()) exitFs.call(document); else reqFs.call(root);
+    });
+    const upd = () => { fsBtn.textContent = isFs() ? 'Выйти из полного экрана' : 'Во весь экран'; };
+    document.addEventListener('fullscreenchange', upd);
+    document.addEventListener('webkitfullscreenchange', upd);
+  }
+
+  init();
+</script>
+</body>
+</html>
