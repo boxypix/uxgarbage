@@ -2,9 +2,11 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" id="theme-color" content="#ffffff">
 <title>Phone</title>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
 <style>
@@ -26,6 +28,15 @@
   }
   .phone.dark { --bg: #1c1c1e; --fg: #fff; --muted: #98989f; --line: rgba(255,255,255,.14); }
   @media (min-width: 801px) { .phone { border-radius: 44px; } }
+
+  /* на телефоне: область занимает весь экран и уходит под интерфейс Safari */
+  @media (hover: none) and (pointer: coarse) {
+    html { background: #fff; }
+    html.dark { background: #000; }
+    body { background: transparent; }
+    .stage { height: 100vh; height: 100lvh; }
+    .phone { width: 100vw; height: 100vh; height: 100lvh; max-width: none; max-height: none; border-radius: 0; }
+  }
 
   .phone .ui { position: absolute; display: block; pointer-events: none; }
   .phone .top, .phone .bottom { left: 0; width: 100%; height: auto; }
@@ -180,6 +191,8 @@
     dark = v;
     const d = dark ? '_d' : '';
     phone.classList.toggle('dark', dark);
+    document.documentElement.classList.toggle('dark', dark);
+    document.getElementById('theme-color').content = dark ? '#000000' : '#ffffff';
     document.getElementById('top').src = `images/top_1${d}.png`;
     document.getElementById('top-src').srcset = `images/top_2${d}.png`;
     document.getElementById('bottom').src = `images/bottom_1${d}.png`;
