@@ -114,7 +114,10 @@
       "maxzoom": 14
     }
   },
-  "sprite": "https://cdn-static.findmykids.org/tiles/sprite/sdf/v1/sprite",
+  "sprite": [
+    {"id": "default", "url": "https://cdn-static.findmykids.org/tiles/sprite/sdf/v1/sprite"},
+    {"id": "icons", "url": "https://cdn-static.gdemoideti.ru/tiles/sprite/fmk/v1/sprite"}
+  ],
   "glyphs": "https://cdn-static.findmykids.org/tiles/glyphs/{fontstack}/{range}.pbf",
   "layers": [
     {
@@ -3291,17 +3294,20 @@
       "filter": ["==", ["get", "transfer"], true],
       "layout": {
         "text-field": [
-          "case",
-          ["==", ["get", "lines"], ""],
-          ["coalesce", ["get", "name"], ["get", "int_name"]],
+          "let",
+          "n",
+          ["to-string", ["coalesce", ["get", "name"], ["get", "int_name"]]],
           [
-            "format",
-            ["coalesce", ["get", "name"], ["get", "int_name"]],
-            {},
-            "\n",
-            {},
-            ["get", "lines"],
-            {"font-scale": 0.85}
+            "case",
+            [">", ["index-of", " (", ["var", "n"]], 0],
+            ["slice", ["var", "n"], 0, ["index-of", " (", ["var", "n"]]],
+            [">", ["index-of", " （", ["var", "n"]], 0],
+            ["slice", ["var", "n"], 0, ["index-of", " （", ["var", "n"]]],
+            [">", ["index-of", "(", ["var", "n"]], 0],
+            ["slice", ["var", "n"], 0, ["index-of", "(", ["var", "n"]]],
+            [">", ["index-of", "（", ["var", "n"]], 0],
+            ["slice", ["var", "n"], 0, ["index-of", "（", ["var", "n"]]],
+            ["var", "n"]
           ]
         ],
         "text-font": ["Google Sans SemiBold", "Noto Sans Regular"],
@@ -3328,17 +3334,20 @@
       "minzoom": 13.5,
       "layout": {
         "text-field": [
-          "case",
-          ["==", ["get", "lines"], ""],
-          ["coalesce", ["get", "name"], ["get", "int_name"]],
+          "let",
+          "n",
+          ["to-string", ["coalesce", ["get", "name"], ["get", "int_name"]]],
           [
-            "format",
-            ["coalesce", ["get", "name"], ["get", "int_name"]],
-            {},
-            "\n",
-            {},
-            ["get", "lines"],
-            {"font-scale": 0.85}
+            "case",
+            [">", ["index-of", " (", ["var", "n"]], 0],
+            ["slice", ["var", "n"], 0, ["index-of", " (", ["var", "n"]]],
+            [">", ["index-of", " （", ["var", "n"]], 0],
+            ["slice", ["var", "n"], 0, ["index-of", " （", ["var", "n"]]],
+            [">", ["index-of", "(", ["var", "n"]], 0],
+            ["slice", ["var", "n"], 0, ["index-of", "(", ["var", "n"]]],
+            [">", ["index-of", "（", ["var", "n"]], 0],
+            ["slice", ["var", "n"], 0, ["index-of", "（", ["var", "n"]]],
+            ["var", "n"]
           ]
         ],
         "text-font": ["Google Sans SemiBold", "Noto Sans Regular"],
@@ -5864,7 +5873,7 @@
         "text-ignore-placement": false,
         "icon-optional": false,
         "text-optional": false,
-        "visibility": "visible"
+        "visibility": "none"
       },
       "paint": {
         "icon-color": "#FFFFFF",
@@ -5879,53 +5888,19 @@
       "source-layer": "subway_entrance",
       "minzoom": 16,
       "layout": {
-        "icon-image": "circle",
-        "icon-size": [
-          "interpolate",
-          ["linear"],
-          ["zoom"],
-          10,
-          0.198,
-          12,
-          0.317,
-          14,
-          0.556,
-          16,
-          0.714,
-          18,
-          0.873
-        ],
-        "icon-allow-overlap": true,
-        "icon-ignore-placement": true,
-        "text-field": "⬇",
-        "text-font": ["Noto Sans Regular"],
-        "text-size": [
-          "interpolate",
-          ["linear"],
-          ["zoom"],
-          10,
-          1.75,
-          12,
-          2.8,
-          14,
-          4.9,
-          16,
-          6.3,
-          18,
-          7.7
-        ],
-        "text-offset": [0, -0.08],
+        "text-field": "M",
+        "text-font": ["Google Sans SemiBold", "Noto Sans Regular"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 16, 11, 18, 14],
         "text-padding": 0,
-        "text-allow-overlap": false,
-        "text-ignore-placement": false,
-        "icon-optional": false,
-        "text-optional": false,
+        "text-allow-overlap": true,
+        "text-ignore-placement": true,
         "visibility": "visible"
       },
       "paint": {
-        "icon-color": "#FFFFFF",
-        "text-color": "#000000",
-        "text-opacity": 0.4
+        "text-color": "#C161F5",
+        "text-halo-color": "#24343D",
+        "text-halo-width": 1.5,
+        "text-halo-blur": 0.4
       }
     },
     {
@@ -6038,7 +6013,7 @@
         ["==", ["get", "subclass"], "subway"]
       ],
       "layout": {
-        "icon-image": "rail-metro",
+        "icon-image": "icons:fmk_subway",
         "icon-size": [
           "interpolate",
           ["linear"],
@@ -6082,7 +6057,7 @@
       "source-layer": "subway_station",
       "minzoom": 10,
       "layout": {
-        "icon-image": "rail-metro",
+        "icon-image": "icons:fmk_subway",
         "icon-size": [
           "interpolate",
           ["linear"],
