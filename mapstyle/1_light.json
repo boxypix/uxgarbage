@@ -5402,6 +5402,7 @@
       "filter": [
         "all",
         ["==", ["geometry-type"], "Point"],
+        ["!=", ["get", "subclass"], "subway_entrance"],
         [
           "!",
           [
@@ -5820,70 +5821,6 @@
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 15, 2.5, 19, 6],
         "circle-stroke-width": 1,
         "circle-stroke-color": "#FFFFFF"
-      }
-    },
-    {
-      "id": "poi-subway-entrance",
-      "type": "symbol",
-      "source": "VTiles",
-      "source-layer": "poi",
-      "minzoom": 16,
-      "filter": [
-        "all",
-        ["==", ["geometry-type"], "Point"],
-        ["==", ["get", "subclass"], "subway_entrance"]
-      ],
-      "layout": {
-        "icon-image": "circle",
-        "icon-size": [
-          "interpolate",
-          ["linear"],
-          ["zoom"],
-          10,
-          0.198,
-          12,
-          0.317,
-          14,
-          0.556,
-          16,
-          0.714,
-          18,
-          0.873
-        ],
-        "icon-allow-overlap": true,
-        "icon-ignore-placement": true,
-        "text-field": "⬇",
-        "text-font": ["Noto Sans Regular"],
-        "text-size": [
-          "interpolate",
-          ["linear"],
-          ["zoom"],
-          10,
-          1.75,
-          12,
-          2.8,
-          14,
-          4.9,
-          16,
-          6.3,
-          18,
-          7.7
-        ],
-        "text-offset": [0, -0.08],
-        "text-padding": 0,
-        "text-allow-overlap": false,
-        "text-ignore-placement": false,
-        "icon-optional": false,
-        "text-optional": false,
-        "visibility": "none"
-      },
-      "paint": {
-        "icon-color": "#FFFFFF",
-        "text-color": "#000000",
-        "icon-halo-color": "#B0B7B7",
-        "icon-halo-width": 1,
-        "icon-halo-blur": 0,
-        "text-opacity": 0.4
       }
     },
     {
